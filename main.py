@@ -14,7 +14,7 @@ mcts_player = game.WHITE
 running = True
 
 last_move_time = 0 #añadido solo para que se vea mejor las acciones y cambios realizados 
-DELAY = 500 
+DELAY = 50 
 
 while running:
 
@@ -43,7 +43,7 @@ while running:
     if (game.current_player == mcts_player):  
        
         if pygame.time.get_ticks() - last_move_time > DELAY:
-            action = uct_search(game) #devuelve la accion 
+            action = uct_search(game, 1000) #devuelve la accion 
 
             if action: 
                 game.make_move(action[0], action[1], game.current_player)  

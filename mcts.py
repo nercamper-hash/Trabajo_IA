@@ -6,7 +6,6 @@ from otelo import Otelo
 
 class Node: 
 
-    ITERATIONS = 1000 #número de iteraciones a realizar en la búsqueda a modo de Computational Budget
     CP = 1 / math.sqrt(2)
 
     def __init__(self, state, parent = None, action = None): #función para incializar un nodo
@@ -21,14 +20,14 @@ class Node:
         self.untried_actions = state.legal_moves(state.current_player) 
 
 
-def uct_search(state0):
+def uct_search(state0, iterations):
     root = Node(state0) #creamos el nodo raíz con el estado inicial
     
-    for _ in range(Node.ITERATIONS): 
+    for _ in range(iterations): 
         # vl =  último nodo alcanzado durante la fase de tree policy y que corresponde al estado sl
         vl = tree_policy(root) #selección + expansión
         
-        reward = default_policy(vl.state) # simulación
+        reward = default_policy(vl.state, state0.current_player) # simulación
 
         backup(vl, reward) # propagación
 
@@ -39,7 +38,17 @@ def tree_policy(node):
         if node.untried_actions: #si se puede realizar alguna acción que no haya sido ya visitada
             return expand(node)
         else: 
-            node = best_child(node, Node.CP)
+            if (node.children): 
+                node = best_child(node, Node.CP)
+            else: # en caso de que no tenga acciones por realizar pero no es terminal pues el otro jugador sí tiene acciones posibles
+                # se crea un nodo hijo exactamente igual que el padre para que no se haga la funcion de best_child y pueda dar error en caso de que no tenga hijos el nodo padre
+                # y se pasa de turno
+                new_state = copy_state(node.state)
+                new_state.current_player = node.state.get_opponent(node.state.current_player)
+                new_child = Node(new_state, parent = node, action = None)
+                node.children.append(new_child)
+                return new_child 
+                
     return node
 
 
@@ -48,7 +57,7 @@ def expand(node):
     node.untried_actions.remove(action)
 
     #hacemos una copia del estado del nodo  
-    new_state = copied_state(node.state)
+    new_state = copy_state(node.state)
 
     #el estado de este nuevo nodo va a ser el resultado de aplicar la accion seleccionada al nodo padre (al pasado como parámetro)
     # usamos la función de make_move definida en otelo para realizar dicha accion
@@ -62,11 +71,6 @@ def expand(node):
 
     #se devuelve el nuevo nodo hijo 
     return child
-
-def formule_best_child(child, exploration_parameter):
-    part1 = child.reward / child.visits
-    part2 = math.sqrt((2*math.log(child.visits)) / child.visits)
-    return part1 + exploration_parameter * part2
 
 
 def best_child(node, exploration_parameter):
@@ -87,6 +91,8 @@ def best_child(node, exploration_parameter):
     best_reward = float('-Infinity') 
     best_child = []
 
+    n = 2 * math.log(node.visits)
+
     for child in node.children: 
         #calculamos la recompensa 
         if (child.visits == 0 ):
@@ -94,7 +100,7 @@ def best_child(node, exploration_parameter):
 
         else: 
             part1 = child.reward / child.visits
-            part2 = exploration_parameter * math.sqrt((2*math.log(node.visits)) / child.visits)
+            part2 = exploration_parameter * math.sqrt(n / child.visits)
             reward = part1 + part2 
 
         #comparamos y cogemos el máximo 
@@ -106,30 +112,31 @@ def best_child(node, exploration_parameter):
 
     return random.choice(best_child) #devolvemos uno random
 
-def default_policy(state):
-    while not state.is_terminal():
-        posible_actions = state.legal_moves(state.current_player)
-        if (len(posible_actions) == 0): #si no hay acciones posibles por realizar 
-            break 
+def default_policy(state, player):
+    copied_state = copy_state(state)
+    while not copied_state.is_terminal():
+        posible_actions = copied_state.legal_moves(copied_state.current_player)
+        if (len(posible_actions) == 0): #si no hay acciones posibles por realizar, se cambia el turno al siguiente jugador 
+            copied_state.current_player = copied_state.get_opponent(copied_state.current_player)
+            continue
 
         action = random.choice(posible_actions)
-        state.make_move(action[0], action[1], state.current_player)  
+        copied_state.make_move(action[0], action[1], copied_state.current_player)  
 
-    return state.winnerPiecesCount()
+    return copied_state.winner_result(player)
 
 
 def backup(node, reward):
     while node is not None: 
         node.visits += 1
         node.reward += reward
-        reward = -reward 
-
+        reward = -reward
+        
         node = node.parent 
-
     return
 
 
-def copied_state(state):
+def copy_state(state):
     new_state = Otelo()
     new_state.board = [row[:] for row in state.board]
     new_state.current_player = state.current_player
