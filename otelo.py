@@ -240,12 +240,7 @@ class Otelo:
             return self.WHITE
 
         return 0
-    
-    def winnerPiecesCount(self):
 
-        black_count, white_count = self.count_pieces()
-
-        return white_count - black_count
     
 
     def get_winner_text(self):
@@ -271,3 +266,15 @@ class Otelo:
             return -1
 
         return 0
+    
+    def winner_result(self, player):
+
+        winner = self.winner()
+
+        if winner == player:
+            return 1
+
+        elif winner == 0:
+            return 0
+
+        return -1
