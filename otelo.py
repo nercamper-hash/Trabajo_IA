@@ -214,3 +214,15 @@ class Otelo:
             return "¡Ganan las blancas!"
 
         return "¡Empate!"
+    
+    def winner_value(self):
+
+        black_count, white_count = self.count_pieces()
+
+        if black_count > white_count:
+            return 1
+
+        elif white_count > black_count:
+            return -1
+
+        return 0
