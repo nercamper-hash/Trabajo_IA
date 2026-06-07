@@ -49,39 +49,46 @@ class Otelo:
     # Método para comprobar si un movimiento es válido para el jugador actual
     def is_valid_move(self, row, col, player):
 
-        # Debe estar dentro del tablero
-        if not self.inside_board(row, col):
-            return False
+        board = self.board
 
-        # La casilla debe estar vacía
-        if self.board[row][col] != self.EMPTY:
+        #Comprobar que la casilla donde se quiere colocar la ficha está vacía 
+        if board[row][col] != self.EMPTY:
             return False
 
         opponent = self.get_opponent(player)
 
-        # Revisar las 8 direcciones
+        #Recorremos las 8 direcciones desde la casilla donde se quiere colocar la ficha 
         for dr, dc in self.DIRECTIONS:
 
             r = row + dr
             c = col + dc
 
-            found_opponent = False
+            #Comprobar que la casilla no se sale del tablero 
+            if not (0 <= r < 8 and 0 <= c < 8):
+                continue
 
-            # Debe haber al menos una ficha rival
-            while self.inside_board(r, c) and self.board[r][c] == opponent:
+            #Si la casilla adyacente no contiene una ficha del oponente descartamos esa dirección
+            if board[r][c] != opponent:
+                continue
 
-                found_opponent = True
+            r += dr
+            c += dc
+
+            #Mientras que la casilla no se salga del tablero
+            while 0 <= r < 8 and 0 <= c < 8:
+
+                piece = board[r][c]
+
+                #Si la casilla está vacía descartamos esa dirección
+                if piece == self.EMPTY:
+                    break
+
+                #Si la casilla contiene una ficha del jugador actual, entonces el movimiento es válido
+                if piece == player:
+                    return True
 
                 r += dr
                 c += dc
-
-            # Después de las rivales debe aparecer una propia
-            if (
-                found_opponent
-                and self.inside_board(r, c)
-                and self.board[r][c] == player
-            ):
-                return True
 
         return False
 
@@ -91,11 +98,41 @@ class Otelo:
 
         moves = []
 
+        opponent = self.get_opponent(player)
+
         for row in range(8):
             for col in range(8):
 
-                if self.is_valid_move(row, col, player):
-                    moves.append((row, col))
+                #Si la casilla no está vacía lo descartamos directamente
+                if self.board[row][col] != self.EMPTY:
+                    continue
+
+                vecino = False
+
+                #Recorremos las 8 direcciones
+                for dr, dc in self.DIRECTIONS:
+
+                    #Calculamos la posición del vecino en esa dirección
+                    r = row + dr
+                    c = col + dc
+
+                    #Comrpobamos si hay una ficha del oponente 
+                    if (
+                        0 <= r < 8
+                        and
+                        0 <= c < 8
+                        and
+                        self.board[r][c] == opponent
+                    ):
+                        vecino = True
+                        break
+
+                #Si no hay ningún vecino del oponente, entonces ese movimiento no es válido y lo descartamos directamente
+                if not vecino:
+                    continue
+
+                if self.is_valid_move(row,col,player):
+                    moves.append((row,col))
 
         return moves
     
@@ -105,10 +142,11 @@ class Otelo:
         if not self.is_valid_move(row, col, player):
             return False
 
+        board = self.board
         opponent = self.get_opponent(player)
 
         # Colocar la ficha
-        self.board[row][col] = player
+        board[row][col] = player
 
         # Revisar las 8 direcciones
         for dr, dc in self.DIRECTIONS:
@@ -116,39 +154,40 @@ class Otelo:
             r = row + dr
             c = col + dc
 
-            pieces_to_flip = []
+            # La casilla adyacente debe ser del rival
+            if not (0 <= r < 8 and 0 <= c < 8):
+                continue
 
-            # Guardar fichas rivales consecutivas
-            while (
-                self.inside_board(r, c)
-                and self.board[r][c] == opponent
-            ):
+            if board[r][c] != opponent:
+                continue
 
-                pieces_to_flip.append((r, c))
+            # Avanzar hasta encontrar una ficha propia o salir del tablero
+            rr = r
+            cc = c
 
-                r += dr
-                c += dc
+            while 0 <= rr < 8 and 0 <= cc < 8 and board[rr][cc] == opponent:
+                rr += dr
+                cc += dc
 
-            # Si terminamos en una ficha propia,
-            # entonces todas las guardadas se voltean
+            # Si termina en una ficha propia, voltear todas las intermedias
             if (
-                len(pieces_to_flip) > 0
-                and self.inside_board(r, c)
-                and self.board[r][c] == player
+                0 <= rr < 8
+                and 0 <= cc < 8
+                and board[rr][cc] == player
             ):
 
-                for flip_r, flip_c in pieces_to_flip:
-                    self.board[flip_r][flip_c] = player
+                while r != rr or c != cc:
+                    board[r][c] = player
+                    r += dr
+                    c += dc
 
         # Cambiar turno
         next_player = self.get_opponent(player)
 
         if self.has_moves(next_player):
             self.current_player = next_player
-
         elif self.has_moves(player):
             self.current_player = player
-
         else:
             self.current_player = next_player
 
@@ -172,7 +211,13 @@ class Otelo:
     
     def has_moves(self, player):
 
-        return len(self.legal_moves(player)) > 0
+        for row in range(8):
+            for col in range(8):
+
+                if self.is_valid_move(row, col, player):
+                    return True
+
+        return False
 
  
     def is_terminal(self):
