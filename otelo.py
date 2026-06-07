@@ -1,5 +1,3 @@
-
-
 class Otelo:
 
 # Constantes para representar el estado de cada celda del tablero
@@ -31,6 +29,10 @@ class Otelo:
     # Método que devuelve el tablero actual del juego
     def get_board(self):
         return self.board
+
+    # Método que devuelve el juagdor actual del juego
+    def get_current_player(self):
+        return self.current_player
     
     # Método para comprobar que una casilla está dentro del tablero
     def inside_board(self, row, col):
@@ -193,6 +195,12 @@ class Otelo:
             return self.WHITE
 
         return 0
+    
+    def winnerPiecesCount(self):
+
+        black_count, white_count = self.count_pieces()
+
+        return white_count - black_count
     
 
     def get_winner_text(self):

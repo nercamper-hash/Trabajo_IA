@@ -47,6 +47,8 @@ class OteloGUI:
         # Fondo principal
         self.screen.fill(GREEN)
 
+        show_moves = self.game.current_player == self.game.BLACK #para que solo se muestre la ayuda con el humano
+
         moves = self.game.legal_moves(
             self.game.current_player
         )
@@ -63,7 +65,7 @@ class OteloGUI:
                 )
 
                 # Casillas válidas
-                if (row, col) in moves:
+                if show_moves and (row, col) in moves:
 
                     pygame.draw.rect(
                         self.screen,
