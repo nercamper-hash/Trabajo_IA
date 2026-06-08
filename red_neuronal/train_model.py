@@ -3,9 +3,6 @@ from tensorflow.keras.layers import Conv2D, Flatten, Dense, Input
 from tensorflow.keras.callbacks import EarlyStopping
 import numpy as np
 
-# -------------------------
-# CREACIÓN DEL MODELO
-# -------------------------
 
 # Creamos un modelo secuencial
 model = Sequential()
@@ -22,7 +19,7 @@ model.add(
     Conv2D(
         filters=32,              # 32 filtros
         kernel_size=(3, 3),      # Ventana 3x3
-        activation="relu",
+        activation="relu",       # Utilizamos ReLU como función de activación
         padding="same"           # Mantiene el tamaño 8x8
     )
 )
@@ -58,22 +55,17 @@ model.add(
     )
 )
 
-# -------------------------
-# COMPILACIÓN
-# -------------------------
+
 
 model.compile(
-    optimizer="adam",
-    loss="mean_squared_error",
+    optimizer="adam", # Utilizamos Adam como optimizador 
+    loss="mean_squared_error", # Utilizamos el error cuadrático medio como función de pérdida, ya que es un problema de regresión
     metrics=["mae"]
 )
 
 # Mostrar arquitectura
 model.summary()
 
-# -------------------------
-# CARGA DEL DATASET
-# -------------------------
 
 print("Cargando dataset...")
 
@@ -86,12 +78,11 @@ X = X.reshape(-1, 8, 8, 1)
 print(X.shape)
 print(y.shape)
 
-# -------------------------
-# ENTRENAMIENTO
-# -------------------------
+
 
 print("Entrenando la red...")
 
+# Utilizamos EarlyStopping para evitar sobreajuste, deteniendo el entrenamiento si la pérdida de validación no mejora durante 5 épocas consecutivas
 early_stop = EarlyStopping(
     monitor="val_loss",
     patience=5,
@@ -107,9 +98,7 @@ model.fit(
     callbacks=[early_stop]
 )
 
-# -------------------------
-# GUARDAR MODELO
-# -------------------------
+
 
 model.save("modelo_otelo.keras")
 

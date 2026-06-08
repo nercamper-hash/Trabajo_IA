@@ -2,30 +2,17 @@ import numpy as np
 
 from tensorflow.keras.models import load_model
 
-# Cargar el modelo entrenado
+# Cargar el modelo una sola vez
 model = load_model("modelo_otelo.keras")
 
 
 def evaluate(board):
 
-    # Convertimos el tablero a un array de NumPy
-    board = np.array(
-        board,
-        dtype=np.float32
-    )
+    board = np.array(board, dtype=np.float32)
 
-    # Dar formato (1, 8, 8, 1)
-    board = board.reshape(
-        1,
-        8,
-        8,
-        1
-    )
+    board = board.reshape(1, 8, 8, 1)
 
-    # Predicción de la red
-    prediction = model.predict(
-        board,
-        verbose=0
-    )
+    # Llamada directa al modelo
+    prediction = model(board, training=False)
 
-    return prediction[0][0]
+    return float(prediction.numpy()[0][0])

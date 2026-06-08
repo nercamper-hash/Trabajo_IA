@@ -4,7 +4,7 @@ import random
 from otelo import Otelo
 from red_neuronal.predict import evaluate
 
-
+#Este archivo contiene la implementación de MCTS con red neuronal.
 class Node: 
 
     CP = 1 / math.sqrt(2)

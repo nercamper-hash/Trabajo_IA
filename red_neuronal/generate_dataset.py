@@ -2,13 +2,13 @@ import numpy as np
 
 from red_neuronal.dataset_generator import create_dataset
 
-# Cargar el dataset existente
+# Al principio generamos un dataset con 150 partidas, pero creemos que es mejor uno de 500 asi que hemos reutilzado esas 150 ya creadas
 X_old = np.load("X.npy")
 y_old = np.load("y.npy")
 
 print("Ejemplos actuales:", len(X_old))
 
-# Generar 350 partidas nuevas
+# Generar 350 partidas nuevas para tener un total de 500
 X_new, y_new = create_dataset(350)
 
 X_new = np.array(X_new, dtype=np.float32)

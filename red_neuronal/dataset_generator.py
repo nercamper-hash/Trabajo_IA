@@ -7,7 +7,7 @@ ITERATIONS = 1000
 # Genera un conjunto de entrenamiento utilizando partidas jugadas por UCT
 def create_dataset(num_games):
 
-    X = []   # Tableros codificados
+    X = []   # Los diferentes tableros del juego 
     y = []   # Resultado asociado a cada tablero
 
     # Generamos las partidas
@@ -20,7 +20,7 @@ def create_dataset(num_games):
 
         while not game.is_terminal():
 
-            # UCT decide el mejor movimiento
+            # UCT decide el mejor movimiento a realizar
             move = uct_search(game, ITERATIONS)
 
             # Si no hay movimiento, el jugador pasa turno
@@ -39,7 +39,7 @@ def create_dataset(num_games):
                 game.current_player
             )
 
-            # Guardamos el estado RESULTANTE del tablero
+            # Guardamos el estado resultante del tablero trás realizar la jugada 
             board_copy = [row[:] for row in game.board]
 
             # Guardamos también el jugador activo en ese estado
@@ -62,6 +62,7 @@ def create_dataset(num_games):
                 board_to_vector(board)
             )
 
+            #Guardamos el resultado asociado a cada tablero, teniendo en cuenta el jugador activo en ese momento. Si el resultado es empate, se etiqueta con 0. Si el jugador activo es el ganador, se etiqueta con 1, y si es el perdedor, se etiqueta con -1.
             if result == 0:
                 y.append(0)
 

@@ -3,7 +3,7 @@ import random
 
 from otelo import Otelo
 
-
+#Este archivo contiene la implementación de MCTS con default policy clásica, sin red neuronal
 class Node: 
 
     CP = 1 / math.sqrt(2)

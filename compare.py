@@ -3,9 +3,9 @@ from otelo import Otelo
 from mcts import uct_search as mcts_classic
 from mcts_rn import uct_search as mcts_rn
 
-ITERATIONS = 1000
+ITERATIONS = 200
 
-
+# Este archivo se encarga de comparar el rendimiento de MCTS clásico y MCTS con red neuronal en partidas entre ambos agentes. Se ejecutan varias partidas y se registran los resultados para obtener estadísticas finales.
 def play_game(black_player, white_player):
 
     game = Otelo()
@@ -37,11 +37,10 @@ classic_wins = 0
 rn_wins = 0
 draws = 0
 
-NUM_GAMES = 50
+NUM_GAMES = 25
 
 print("==========================================")
-print("Primera tanda")
-print("MCTS clásico (Negras) vs Red neuronal (Blancas)")
+print("MCTS clásico  vs Red neuronal")
 print("==========================================")
 
 for i in range(NUM_GAMES):
@@ -66,33 +65,6 @@ for i in range(NUM_GAMES):
     )
 
 
-print()
-print("==========================================")
-print("Segunda tanda")
-print("Red neuronal (Negras) vs MCTS clásico (Blancas)")
-print("==========================================")
-
-for i in range(NUM_GAMES):
-
-    print(f"Partida {i+1}/{NUM_GAMES}")
-
-    result = play_game(
-        mcts_rn,
-        mcts_classic
-    )
-
-    if result == 1:
-        rn_wins += 1
-    elif result == -1:
-        classic_wins += 1
-    else:
-        draws += 1
-
-    print(
-        f"Finalizada partida {i+1}/{NUM_GAMES} | "
-        f"MCTS: {classic_wins} | RN: {rn_wins} | Empates: {draws}"
-    )
-
 
 print()
 print("----------------------------")
@@ -110,9 +82,9 @@ print(
     "Porcentaje MCTS clásico:",
     classic_wins,
     "/",
-    2 * NUM_GAMES,
+    NUM_GAMES,
     "=",
-    classic_wins * 100 / (2 * NUM_GAMES),
+    classic_wins * 100 / NUM_GAMES,
     "%"
 )
 
@@ -120,8 +92,8 @@ print(
     "Porcentaje Red neuronal:",
     rn_wins,
     "/",
-    2 * NUM_GAMES,
+    NUM_GAMES,
     "=",
-    rn_wins * 100 / (2 * NUM_GAMES),
+    rn_wins * 100 / NUM_GAMES,
     "%"
 )

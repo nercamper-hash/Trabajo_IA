@@ -47,7 +47,7 @@ class OteloGUI:
         # Fondo principal
         self.screen.fill(GREEN)
 
-        show_moves = self.game.current_player == self.game.BLACK #para que solo se muestre la ayuda con el humano
+        show_moves = self.game.current_player == self.game.BLACK 
 
         moves = self.game.legal_moves(
             self.game.current_player
