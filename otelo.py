@@ -278,3 +278,12 @@ class Otelo:
             return 0
 
         return -1
+    
+    def clone(self): 
+        new_game = Otelo()
+
+        new_game.board = [row[:] for row in self.board]
+
+        new_game.current_player = self.current_player
+
+        return new_game
