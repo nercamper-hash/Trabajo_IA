@@ -5,8 +5,12 @@ import time
 from mcts import uct_search
 from otelo import Otelo
 
-def mcts_player(game):
-    return uct_search(game, 1000)
+def mcts_player(iterations):
+    
+    def player(game):
+        return uct_search(game, iterations)
+
+    return player
 
 def random_player(game): 
     actions = game.legal_moves(game.current_player)
@@ -61,7 +65,7 @@ def play_game(player_black, player_white):
 
 
 def save_results_csv(gameId, result): 
-    with open("mcts1000vsRandom2.csv", "a", newline="") as file: 
+    with open("mcts1500vsMcts100.csv", "a", newline="") as file: 
 
         writer = csv.writer(file)
 
@@ -73,7 +77,7 @@ def save_results_csv(gameId, result):
 
 
 def create_results_csv(): 
-    with open("mcts1000vsRandom2.csv", "w", newline="") as file: 
+    with open("mcts1500vsMcts100.csv", "w", newline="") as file: 
 
         writer = csv.writer(file)
 
@@ -87,18 +91,21 @@ def run_game():
 
     create_results_csv()
 
-    mcts_wins = 0
-    random_wins = 0
+    mcts100 = mcts_player(100)
+    mcts1000 = mcts_player(1500)
+
+    mcts100_wins = 0
+    mcts1000_wins = 0
     draws = 0
 
     game_id = 1
 
-    # MCTS negras
-    for _ in range(50):
+    # MCTS100 negras vs MCTS1000 blancas
+    for _ in range(25):
 
         result = play_game(
-            mcts_player,
-            random_player
+            mcts100,
+            mcts1000
         )
 
         save_results_csv(game_id, result)
@@ -106,22 +113,20 @@ def run_game():
         winner = result["winner"]
 
         if winner == Otelo.BLACK:
-            mcts_wins += 1
-
+            mcts100_wins += 1
         elif winner == Otelo.WHITE:
-            random_wins += 1
-
+            mcts1000_wins += 1
         else:
             draws += 1
 
         game_id += 1
 
-    # MCTS blancas
-    for _ in range(50):
+    # MCTS1000 negras vs MCTS100 blancas
+    for _ in range(25):
 
         result = play_game(
-            random_player,
-            mcts_player
+            mcts1000,
+            mcts100
         )
 
         save_results_csv(game_id, result)
@@ -129,11 +134,9 @@ def run_game():
         winner = result["winner"]
 
         if winner == Otelo.BLACK:
-            random_wins += 1
-
+            mcts1000_wins += 1
         elif winner == Otelo.WHITE:
-            mcts_wins += 1
-
+            mcts100_wins += 1
         else:
             draws += 1
 
@@ -141,13 +144,19 @@ def run_game():
 
     print("\nRESULTADOS")
     print("----------------")
-    print("Victorias MCTS:", mcts_wins)
-    print("Victorias Random:", random_wins)
+    print("Victorias MCTS100:", mcts100_wins)
+    print("Victorias MCTS1000:", mcts1000_wins)
     print("Empates:", draws)
 
     print(
-        "Porcentaje MCTS:",
-        round(100 * mcts_wins / 100, 2),
+        "Porcentaje MCTS100:",
+        round(100 * mcts100_wins / 200, 2),
+        "%"
+    )
+
+    print(
+        "Porcentaje MCTS1000:",
+        round(100 * mcts1000_wins / 200, 2),
         "%"
     )
 
