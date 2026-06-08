@@ -1,0 +1,16 @@
+# Entornos virtuales
+venv/
+.venv/
+
+# Caché de Python
+__pycache__/
+*.pyc
+
+# Configuración de VS Code
+.vscode/
+
+# Modelos entrenados (opcional)
+*.keras
+
+# Jupyter
+.ipynb_checkpoints/

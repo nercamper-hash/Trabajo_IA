@@ -2,8 +2,13 @@ import pygame
 
 from otelo import Otelo
 from gui import OteloGUI
-from mcts import uct_search
 
+USE_NEURAL_NETWORK = False # Si es True, el agente jugará con la red neuronal, si es False, jugará con MCTS clásico
+
+if USE_NEURAL_NETWORK:
+    from mcts_rn import uct_search
+else:
+    from mcts import uct_search
 
 game = Otelo()
 
